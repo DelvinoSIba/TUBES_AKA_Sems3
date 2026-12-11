@@ -1,3 +1,11 @@
+"""
+main.py
+Tugas Besar AKA - Perbandingan FPB Euclidean: Iteratif vs Rekursif
+PIC: Muhammad Farrel Herwinsyah
+
+Entry point aplikasi terminal. Jalankan dari folder utama proyek:
+    python src/main.py
+"""
 from pathlib import Path
 import sys
 
@@ -5,8 +13,19 @@ SRC_DIR = Path(__file__).resolve().parent
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from algorithms import hitung_iteratif, hitung_rekursif, buat_input
-from benchmark import buat_grafik, jalankan_benchmark, tampilkan_tabel, ukur_waktu
+from algorithms import (
+    hitung_iteratif,
+    hitung_rekursif,
+    buat_input_dengan_ukuran,
+    tampilkan_analisis,
+)
+from benchmark import (
+    NAMA_SKENARIO,
+    buat_grafik,
+    jalankan_benchmark,
+    tampilkan_tabel,
+    ukur_waktu,
+)
 
 
 def parse_ukuran_input(teks):
@@ -41,17 +60,33 @@ def parse_ukuran_input(teks):
     return ukuran
 
 
-def jalankan_satu_mode(nama, fungsi, ukuran_list):
-    """Mode 1/2: tampilkan hasil FPB + running time untuk algoritma yang dipilih."""
-    print(f"\n--- HASIL MODE {nama.upper()} ---")
-    print(f"{'n':<8} | {'FPB(F(n+1), F(n))':<18} | {'Running time (us)':<18}")
-    print("-" * 50)
+def pilih_skenario():
+    """User memilih skenario input. Enter kosong = worst case."""
+    print("\nSkenario input:")
+    print("  1. Best case    (b membagi habis a, selesai 1 langkah)")
+    print("  2. Average case (dua bilangan acak berukuran n bit)")
+    print("  3. Worst case   (pasangan Fibonacci berurutan) [default]")
+    p = input("Pilih skenario (1-3, Enter = 3): ").strip()
+    return {"1": "best", "2": "average", "3": "worst", "": "worst"}.get(p, "worst")
+
+
+def potong(angka, maks=20):
+    """Memendekkan bilangan yang sangat panjang supaya tabel tetap rapi."""
+    s = str(angka)
+    return s if len(s) <= maks else f"{s[:7]}...({len(s)} digit)"
+
+
+def jalankan_satu_mode(nama, fungsi, ukuran_list, skenario):
+    """Mode 1/2: tampilkan input, hasil FPB, dan running time algoritma yang dipilih."""
+    print(f"\n--- HASIL MODE {nama.upper()} - {NAMA_SKENARIO[skenario].upper()} ---")
+    print(f"{'n':<7} | {'a':<22} | {'b':<22} | {'FPB':<10} | {'Waktu (us)':<12}")
+    print("-" * 85)
     for n in ukuran_list:
-        a, b = buat_input(n)
+        a, b = buat_input_dengan_ukuran(n, skenario)
         hasil = fungsi(a, b)
-        waktu = ukur_waktu(fungsi, n) * 1e6
-        print(f"{n:<8} | {hasil:<18} | {waktu:<18.3f}")
-    print("-" * 50)
+        waktu = ukur_waktu(fungsi, n, skenario) * 1e6
+        print(f"{n:<7} | {potong(a):<22} | {potong(b):<22} | {potong(hasil, 10):<10} | {waktu:<12.3f}")
+    print("-" * 85)
 
 
 def jalankan_aplikasi():
@@ -65,32 +100,38 @@ def jalankan_aplikasi():
         print("1. Mode Iteratif")
         print("2. Mode Rekursif")
         print("3. Mode Perbandingan (Tabel + Grafik)")
+        print("4. Tampilkan Analisis Big O")
         print("0. Keluar")
 
-        pilihan = input("Pilih mode (0-3): ").strip()
+        pilihan = input("Pilih mode (0-4): ").strip()
 
         if pilihan == "0":
             print("Keluar dari program.")
             break
 
+        if pilihan == "4":
+            tampilkan_analisis()
+            continue
+
         if pilihan not in {"1", "2", "3"}:
-            print("Pilihan tidak tersedia, silakan pilih 0 sampai 3.")
+            print("Pilihan tidak tersedia, silakan pilih 0 sampai 4.")
             continue
 
         try:
+            skenario = pilih_skenario()
             raw_ukuran = input(
                 "Masukkan ukuran uji coba (contoh: 1, 10, 50, 100 atau 10:100:10): "
             )
             ukuran_list = parse_ukuran_input(raw_ukuran)
 
             if pilihan == "1":
-                jalankan_satu_mode("Iteratif", hitung_iteratif, ukuran_list)
+                jalankan_satu_mode("Iteratif", hitung_iteratif, ukuran_list, skenario)
             elif pilihan == "2":
-                jalankan_satu_mode("Rekursif", hitung_rekursif, ukuran_list)
+                jalankan_satu_mode("Rekursif", hitung_rekursif, ukuran_list, skenario)
             elif pilihan == "3":
-                hasil = jalankan_benchmark(ukuran_list)
-                tampilkan_tabel(hasil)
-                buat_grafik(hasil, lokasi_grafik)
+                hasil = jalankan_benchmark(ukuran_list, skenario)
+                tampilkan_tabel(hasil, skenario)
+                buat_grafik(hasil, lokasi_grafik, skenario)
 
         except RecursionError:
             print("Error: Kedalaman rekursi melebihi batas Python untuk ukuran n tersebut.")
