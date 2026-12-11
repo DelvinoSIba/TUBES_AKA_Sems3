@@ -1,7 +1,6 @@
 """
 algorithms.py
 Tugas Besar AKA - Perbandingan FPB Euclidean: Iteratif vs Rekursif
-PIC: Mario Delvino Edward Siba
 
 Isi file ini:
 1. hitung_iteratif  : FPB Euclidean versi perulangan (while)
