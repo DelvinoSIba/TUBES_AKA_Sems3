@@ -1,7 +1,6 @@
 """
 main.py
 Tugas Besar AKA - Perbandingan FPB Euclidean: Iteratif vs Rekursif
-PIC: Muhammad Farrel Herwinsyah
 
 Entry point aplikasi terminal. Jalankan dari folder utama proyek:
     python src/main.py

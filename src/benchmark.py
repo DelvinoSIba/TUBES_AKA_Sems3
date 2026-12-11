@@ -1,7 +1,6 @@
 """
 benchmark.py
 Tugas Besar AKA - Perbandingan FPB Euclidean: Iteratif vs Rekursif
-PIC: Muhammad Farrel Herwinsyah
 
 Isi file ini:
 1. ukur_waktu        : timer running time satu algoritma
