@@ -5,8 +5,8 @@ SRC_DIR = Path(__file__).resolve().parent
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from algorithms import hitung_iteratif, hitung_rekursif
-from benchmark import buat_grafik, jalankan_benchmark, tampilkan_tabel
+from algorithms import hitung_iteratif, hitung_rekursif, buat_input
+from benchmark import buat_grafik, jalankan_benchmark, tampilkan_tabel, ukur_waktu
 
 
 def parse_ukuran_input(teks):
@@ -41,12 +41,26 @@ def parse_ukuran_input(teks):
     return ukuran
 
 
+def jalankan_satu_mode(nama, fungsi, ukuran_list):
+    """Mode 1/2: tampilkan hasil FPB + running time untuk algoritma yang dipilih."""
+    print(f"\n--- HASIL MODE {nama.upper()} ---")
+    print(f"{'n':<8} | {'FPB(F(n+1), F(n))':<18} | {'Running time (us)':<18}")
+    print("-" * 50)
+    for n in ukuran_list:
+        a, b = buat_input(n)
+        hasil = fungsi(a, b)
+        waktu = ukur_waktu(fungsi, n) * 1e6
+        print(f"{n:<8} | {hasil:<18} | {waktu:<18.3f}")
+    print("-" * 50)
+
+
 def jalankan_aplikasi():
-    lokasi_grafik = Path(__file__).resolve().parent.parent / "results" / "perbandingan_running_time.png"
+    lokasi_grafik = Path(__file__).resolve().parent.parent / "results" / "grafik.png"
 
     while True:
         print("\n==========================================")
         print("   APLIKASI ANALISIS KOMPLEKSITAS ALGORITMA")
+        print("        Studi Kasus: FPB Euclidean")
         print("==========================================")
         print("1. Mode Iteratif")
         print("2. Mode Rekursif")
@@ -70,17 +84,11 @@ def jalankan_aplikasi():
             ukuran_list = parse_ukuran_input(raw_ukuran)
 
             if pilihan == "1":
-                print("\n--- HASIL MODE ITERATIF ---")
-                for n in ukuran_list:
-                    print(f"n = {n} -> output = {hitung_iteratif(n)}")
-
+                jalankan_satu_mode("Iteratif", hitung_iteratif, ukuran_list)
             elif pilihan == "2":
-                print("\n--- HASIL MODE REKURSIF ---")
-                for n in ukuran_list:
-                    print(f"n = {n} -> output = {hitung_rekursif(n)}")
-
+                jalankan_satu_mode("Rekursif", hitung_rekursif, ukuran_list)
             elif pilihan == "3":
-                hasil = jalankan_benchmark(ukuran_list, ulang=5)
+                hasil = jalankan_benchmark(ukuran_list)
                 tampilkan_tabel(hasil)
                 buat_grafik(hasil, lokasi_grafik)
 
